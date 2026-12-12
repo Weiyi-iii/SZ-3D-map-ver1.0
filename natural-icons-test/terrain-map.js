@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   const canvas = document.getElementById('cityMap3D');
   const context = canvas.getContext('2d', { alpha: false });
   const loading = document.getElementById('mapLoading');
@@ -12,6 +12,8 @@
   let projection;
   let projectedBounds;
   let projectedDistricts = [];
+  let neighborPaths = [];
+  let cityPaths = [];
   let vertices = [];
   let cells = [];
   let heightPixels;
@@ -152,6 +154,13 @@
       [northWest[0] * fitScale + offsetX, northWest[1] * fitScale + offsetY],
       [southEast[0] * fitScale + offsetX, southEast[1] * fitScale + offsetY]
     ];
+    neighborPaths = [];
+    (window.SZ_NEIGHBORS || []).forEach(city => {
+      (city.rings || []).forEach(ring => {
+        if (!ring || ring.length < 3) return;
+        neighborPaths.push(ring.map(c => { const p = projection(c); return { x: p[0], y: mapHeight - p[1] }; }));
+      });
+    });
     projectedDistricts = geojson.features.map(feature => {
       const polygons = ringsFromFeature(feature).map(rings => {
         const projectedRings = rings.map(projectRing);
@@ -163,6 +172,10 @@
       });
       return { feature, polygons, label: projection(feature.properties.center || d3.geoCentroid(feature)) };
     });
+    cityPaths = [];
+    projectedDistricts.forEach(d => d.polygons.forEach(poly => poly.rings.forEach(ring => {
+      cityPaths.push(ring.map(p => ({ x: p[0], y: mapHeight - p[1] })));
+    })));
 
     const [minX, minY, maxX, maxY] = projectedBounds.flat();
     const stepX = (maxX - minX) / gridColumns;
@@ -260,23 +273,94 @@
     return colorForHeight(averageHeight, 0.62 + diffuse * 0.54);
   }
 
+  let oceanCanvas = null, oceanCtx = null;
   function drawOcean() {
-    const gradient = context.createLinearGradient(0, 0, canvasWidth, canvasHeight);
-    gradient.addColorStop(0, '#b6e4d8');
-    gradient.addColorStop(0.55, '#91d4c7');
-    gradient.addColorStop(1, '#76c1bd');
-    context.fillStyle = gradient;
-    context.fillRect(0, 0, canvasWidth, canvasHeight);
+    /* depth-tinted water: the further from land, the deeper the blue */
+    const W = 120;
+    const H = Math.max(48, Math.round(W * canvasHeight / Math.max(1, canvasWidth)));
+    if (!oceanCanvas) oceanCanvas = document.createElement('canvas');
+    if (oceanCanvas.width !== W || oceanCanvas.height !== H) {
+      oceanCanvas.width = W; oceanCanvas.height = H;
+      oceanCtx = oceanCanvas.getContext('2d', { willReadFrequently: true });
+    }
+    const g = oceanCtx;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.fillStyle = '#04121c';
+    g.fillRect(0, 0, W, H);
+    const s = W / Math.max(1, canvasWidth);
+    g.save(); g.scale(s, s); g.fillStyle = '#ffffff';
+    const fillRing = (ring) => {
+      g.beginPath();
+      ring.forEach((p, i) => { const q = transform({ x: p.x, y: p.y, z: 0 }); i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); });
+      g.closePath(); g.fill();
+    };
+    neighborPaths.forEach(fillRing);
+    cityPaths.forEach(fillRing);
+    g.restore();
+
+    const img = g.getImageData(0, 0, W, H);
+    const data = img.data;
+    const land = new Uint8Array(W * H);
+    for (let i = 0; i < W * H; i += 1) land[i] = data[i * 4] > 140 ? 1 : 0;
+    const dist = new Int32Array(W * H).fill(-1);
+    const queue = new Int32Array(W * H);
+    let head = 0, tail = 0, maxDist = 1;
+    for (let i = 0; i < W * H; i += 1) { if (land[i]) { dist[i] = 0; queue[tail++] = i; } }
+    while (head < tail) {
+      const idx = queue[head++];
+      const x = idx % W, y = (idx - x) / W;
+      const d = dist[idx] + 1;
+      if (x > 0 && dist[idx - 1] === -1) { dist[idx - 1] = d; queue[tail++] = idx - 1; if (d > maxDist) maxDist = d; }
+      if (x < W - 1 && dist[idx + 1] === -1) { dist[idx + 1] = d; queue[tail++] = idx + 1; if (d > maxDist) maxDist = d; }
+      if (y > 0 && dist[idx - W] === -1) { dist[idx - W] = d; queue[tail++] = idx - W; if (d > maxDist) maxDist = d; }
+      if (y < H - 1 && dist[idx + W] === -1) { dist[idx + W] = d; queue[tail++] = idx + W; if (d > maxDist) maxDist = d; }
+    }
+    const stops = [[197,228,243],[167,216,240],[143,203,232],[111,191,224],[58,169,201]];
+    for (let i = 0; i < W * H; i += 1) {
+      let tt = dist[i] < 0 ? 1 : dist[i] / maxDist;
+      tt = Math.sqrt(Math.max(0, Math.min(1, tt)));
+      const f = tt * (stops.length - 1);
+      const k = Math.min(stops.length - 2, Math.floor(f));
+      const a = f - k;
+      const c0 = stops[k], c1 = stops[k + 1];
+      const o = i * 4;
+      data[o] = Math.round(c0[0] + (c1[0] - c0[0]) * a);
+      data[o + 1] = Math.round(c0[1] + (c1[1] - c0[1]) * a);
+      data[o + 2] = Math.round(c0[2] + (c1[2] - c0[2]) * a);
+      data[o + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    context.save();
+    context.imageSmoothingEnabled = true;
+    context.drawImage(oceanCanvas, 0, 0, canvasWidth, canvasHeight);
+    context.restore();
+
+    context.save();
     context.lineWidth = 2;
     context.lineCap = 'round';
-    for (let row = 0; row < 12; row += 1) {
-      const y = 24 + row * 56;
-      context.strokeStyle = row % 4 === 0 ? 'rgba(255,244,190,.34)' : 'rgba(255,255,238,.28)';
+    for (let row = 0; row < 10; row += 1) {
+      const y = 24 + row * 58;
+      context.strokeStyle = row % 4 === 0 ? 'rgba(255,255,255,.20)' : 'rgba(255,255,255,.13)';
       context.beginPath();
       for (let x = -20; x <= canvasWidth + 20; x += 24) {
         const waveY = y + Math.sin(x * 0.018 + row * 0.9) * 4 + Math.sin(x * 0.043 + row) * 1.6;
         if (x === -20) context.moveTo(x, waveY); else context.lineTo(x, waveY);
       }
+      context.stroke();
+    }
+    context.restore();
+  }
+
+  function drawNeighbors() {
+    if (!neighborPaths.length) return;
+    for (const ring of neighborPaths) {
+      context.beginPath();
+      ring.forEach((p, i) => { const q = transform({ x: p.x, y: p.y, z: 0 }); i ? context.lineTo(q.x, q.y) : context.moveTo(q.x, q.y); });
+      context.closePath();
+      context.fillStyle = '#D4A276';
+      context.fill();
+      context.strokeStyle = 'rgba(166,118,76,.6)';
+      context.lineWidth = 0.8;
       context.stroke();
     }
   }
@@ -310,7 +394,9 @@
   function strokeRing(ring, stroke, width, elevationOffset = 1.2) {
     context.beginPath();
     ring.forEach((coordinate, index) => {
-      const projected = transform(worldPoint(coordinate, elevationOffset));
+      const geo = projection.invert(coordinate);
+      const meters = sampleHeight(geo[0], geo[1]);
+      const projected = transform({ x: coordinate[0], y: mapHeight - coordinate[1], z: meters * heightScale + elevationOffset });
       if (index === 0) context.moveTo(projected.x, projected.y); else context.lineTo(projected.x, projected.y);
     });
     context.closePath();
@@ -322,7 +408,10 @@
   function drawDistricts() {
     for (const district of projectedDistricts) {
       for (const polygon of district.polygons) {
-        for (const ring of polygon.rings) strokeRing(ring, 'rgba(255,252,226,.9)', 1.15, 1.8);
+        for (const ring of polygon.rings) {
+          strokeRing(ring, 'rgba(255,255,255,.55)', 2.3, 1.5);
+          strokeRing(ring, 'rgba(150,156,163,.95)', 0.9, 1.9);
+        }
       }
     }
     context.textAlign = 'center';
@@ -649,6 +738,7 @@
     if (!projection || !canvasWidth || !canvasHeight) return;
     setCameraScale();
     drawOcean();
+    drawNeighbors();
     drawTerrain();
     drawDistricts();
     landmarkAnchors = drawLandmarks();

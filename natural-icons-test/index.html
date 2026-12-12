@@ -832,7 +832,7 @@ function layoutPins(){
   sorted.forEach(it=>{
     let host=null;
     for(const c of clusters){
-      if(Math.abs(it.x-c.cx)<58*ps && Math.abs(it.y-c.cy)<54*ps){host=c;break;}
+      if(Math.abs(it.x-c.cx)<48*ps && Math.abs(it.y-c.cy)<44*ps){host=c;break;}
     }
     if(host){host.items.push(it);host.n++;host.cx=(host.cx*(host.n-1)+it.x)/host.n;host.cy=(host.cy*(host.n-1)+it.y)/host.n;}
     else clusters.push({items:[it],cx:it.x,cy:it.y,n:1});
@@ -1532,7 +1532,7 @@ function boot(){
   buildPins();resize();
   applyI18n();
   const fit=fitScale();
-  scale=Math.max(fit*2.0, Math.min(vh/(WH*TILT)*0.82, fit*3.6));
+  scale=Math.max(fit*1.9, Math.min(vh/(WH*TILT)*0.74, fit*3.6));
   centerOn(114.13,22.575,scale);
   updateFavCount();renderFavs();renderMe();
   $$('#langtog button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));

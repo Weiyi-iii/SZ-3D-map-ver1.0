@@ -409,8 +409,7 @@
     for (const district of projectedDistricts) {
       for (const polygon of district.polygons) {
         for (const ring of polygon.rings) {
-          strokeRing(ring, 'rgba(255,255,255,.55)', 2.3, 1.5);
-          strokeRing(ring, 'rgba(150,156,163,.95)', 0.9, 1.9);
+          strokeRing(ring, 'rgba(138,144,150,.95)', 1.05, 1.9);
         }
       }
     }

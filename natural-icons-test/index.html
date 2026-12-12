@@ -1009,7 +1009,7 @@ function buildPins(){
   PLACES.forEach(p=>{
     const b=document.createElement('button');
     b.type='button';b.className='pin';b.dataset.id=p.id;
-    b.innerHTML='<div class="frame"><img loading="lazy" src="'+p.photo+'" alt=""><div class="nm"></div></div><div class="tail"></div><span class="cnt" hidden></span>';
+    b.innerHTML='<div class="frame"><img decoding="async" src="'+p.photo+'" alt=""><div class="nm"></div></div><div class="tail"></div><span class="cnt" hidden></span>';
     b.addEventListener('click',ev=>{
       ev.stopPropagation();
       const c=clusterOf[p.id];

@@ -156,7 +156,7 @@
     ];
     neighborPaths = [];
     (window.SZ_NEIGHBORS || []).forEach(city => {
-      const adjacent = city.name === '东莞' || city.name === '惠州' || city.name === '香港';
+      const adjacent = true;
       const rings = [];
       (city.rings || []).forEach(ring => {
         if (!ring || ring.length < 3) return;
@@ -278,7 +278,7 @@
 
   let oceanCanvas = null, oceanCtx = null;
   function drawOcean() {
-    /* depth-tinted water: the further from land, the deeper the blue */
+    /* water as a faceted triangle mosaic: colour = distance from land */
     const W = 120;
     const H = Math.max(48, Math.round(W * canvasHeight / Math.max(1, canvasWidth)));
     if (!oceanCanvas) oceanCanvas = document.createElement('canvas');
@@ -318,25 +318,45 @@
       if (y > 0 && dist[idx - W] === -1) { dist[idx - W] = d; queue[tail++] = idx - W; if (d > maxDist) maxDist = d; }
       if (y < H - 1 && dist[idx + W] === -1) { dist[idx + W] = d; queue[tail++] = idx + W; if (d > maxDist) maxDist = d; }
     }
+
     const stops = [[197,228,243],[167,216,240],[143,203,232],[111,191,224],[58,169,201]];
-    for (let i = 0; i < W * H; i += 1) {
-      let tt = dist[i] < 0 ? 1 : dist[i] / maxDist;
-      tt = Math.sqrt(Math.max(0, Math.min(1, tt)));
-      const f = tt * (stops.length - 1);
-      const k = Math.min(stops.length - 2, Math.floor(f));
-      const a = f - k;
-      const c0 = stops[k], c1 = stops[k + 1];
-      const o = i * 4;
-      data[o] = Math.round(c0[0] + (c1[0] - c0[0]) * a);
-      data[o + 1] = Math.round(c0[1] + (c1[1] - c0[1]) * a);
-      data[o + 2] = Math.round(c0[2] + (c1[2] - c0[2]) * a);
-      data[o + 3] = 255;
+    const sampleDist = (sx, sy) => {
+      const mx = Math.min(W - 1, Math.max(0, Math.round(sx * W / Math.max(1, canvasWidth))));
+      const my = Math.min(H - 1, Math.max(0, Math.round(sy * H / Math.max(1, canvasHeight))));
+      const d = dist[my * W + mx];
+      return d < 0 ? maxDist : d;
+    };
+    const bandColor = (d, jitter) => {
+      let t = Math.max(0, Math.min(1, d / (maxDist * 0.72)));
+      t = Math.pow(t, 0.6);
+      const k = Math.min(stops.length - 1, Math.floor(t * stops.length));
+      const c = stops[k];
+      const f = 0.96 + (jitter || 0) * 0.08;
+      return 'rgb(' + Math.round(c[0] * f) + ',' + Math.round(c[1] * f) + ',' + Math.round(c[2] * f) + ')';
+    };
+
+    context.fillStyle = '#C5E4F3';
+    context.fillRect(0, 0, canvasWidth, canvasHeight);
+    const cell = 12;
+    const cols = Math.ceil(canvasWidth / cell), rows = Math.ceil(canvasHeight / cell);
+    for (let r = 0; r < rows; r += 1) {
+      const y0 = r * cell, y1 = Math.min(canvasHeight, y0 + cell);
+      for (let c = 0; c < cols; c += 1) {
+        const x0 = c * cell, x1 = Math.min(canvasWidth, x0 + cell);
+        const d00 = sampleDist(x0, y0), d10 = sampleDist(x1, y0);
+        const d01 = sampleDist(x0, y1), d11 = sampleDist(x1, y1);
+        const j1 = ((c * 73856093) ^ (r * 19349663)) % 100 / 100;
+        context.fillStyle = bandColor((d00 + d10 + d01) / 3, j1);
+        context.beginPath();
+        context.moveTo(x0, y0); context.lineTo(x1 + 0.5, y0); context.lineTo(x0, y1 + 0.5);
+        context.closePath(); context.fill();
+        const j2 = ((c * 83492791) ^ (r * 26544357)) % 100 / 100;
+        context.fillStyle = bandColor((d10 + d11 + d01) / 3, j2);
+        context.beginPath();
+        context.moveTo(x1 + 0.5, y0); context.lineTo(x1 + 0.5, y1 + 0.5); context.lineTo(x0, y1 + 0.5);
+        context.closePath(); context.fill();
+      }
     }
-    g.putImageData(img, 0, 0);
-    context.save();
-    context.imageSmoothingEnabled = true;
-    context.drawImage(oceanCanvas, 0, 0, canvasWidth, canvasHeight);
-    context.restore();
 
     context.save();
     context.lineWidth = 2;
@@ -354,7 +374,7 @@
     context.restore();
   }
 
-  function drawNeighbors() {
+    function drawNeighbors() {
     if (!neighborPaths.length) return;
     for (const entry of neighborPaths) {
       for (const ring of entry.rings) {

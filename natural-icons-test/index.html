@@ -1168,7 +1168,7 @@ function applyMode(){
   const wrap=document.getElementById('mapwrap');
   if(wrap)wrap.classList.toggle('mode3d',is3d);
   if(is3d&&window.cityMap3D){
-    if(!window.__terrainInit){window.__terrainInit=true;window.cityMap3D.setZoom(1.45);}
+    if(!window.__terrainInit){window.__terrainInit=true;setTimeout(function(){try{window.cityMap3D.setZoom(1.45);window.cityMap3D.render();}catch(e){}},220);}
     window.cityMap3D.render();
   }else{
     resize();clampView();
@@ -1776,6 +1776,7 @@ function boot(){
   requestAnimationFrame(raf);
   applyMode();
   window.cityTerrainHook=()=>{if(mode==='3d')layoutPins();};
+  window.addEventListener('load',function(){setTimeout(function(){try{if(window.cityMap3D){window.cityMap3D.render();}}catch(e){}},120);});
   showPage('home');
   window.__szqReady=true;
 }

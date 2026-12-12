@@ -1,4 +1,4 @@
-(() => {
+ï»¿(() => {
   const canvas = document.getElementById('cityMap3D');
   const context = canvas.getContext('2d', { alpha: false });
   const loading = document.getElementById('mapLoading');
@@ -652,7 +652,8 @@
     drawTerrain();
     drawDistricts();
     landmarkAnchors = drawLandmarks();
-    compass.style.transform = `rotate(${-camera.yaw * 180 / Math.PI}deg)`;
+    if (compass) compass.style.transform = `rotate(${-camera.yaw * 180 / Math.PI}deg)`;
+    if (window.cityTerrainHook) window.cityTerrainHook();
   }
 
   function nearestLandmark(x, y) {
@@ -759,7 +760,7 @@
         fetch('./data/shenzhen-districts.geojson'),
         fetch('./data/terrain-meta.json')
       ]);
-      if (!districtsResponse.ok || !metaResponse.ok) throw new Error('µØÀíÊı¾İÎŞ·¨ÔØÈë');
+      if (!districtsResponse.ok || !metaResponse.ok) throw new Error('ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ş·ï¿½ï¿½ï¿½ï¿½ï¿½');
       [geojson, meta] = await Promise.all([districtsResponse.json(), metaResponse.json()]);
     }
     if (window.SHENZHEN_CITY_MAP_DATA?.terrainValues) {
@@ -790,7 +791,7 @@
   }
 
   start().catch(error => {
-    loading.textContent = `µØÍ¼ÔØÈëÊ§°Ü£º${error.message}`;
+    loading.textContent = `ï¿½ï¿½Í¼ï¿½ï¿½ï¿½ï¿½Ê§ï¿½Ü£ï¿½${error.message}`;
     loading.hidden = false;
   });
 })();

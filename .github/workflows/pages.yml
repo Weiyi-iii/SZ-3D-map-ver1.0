@@ -30,6 +30,7 @@ jobs:
           cp index.html 3d-map.js manifest.webmanifest service-worker.js _site/
           cp -R data icons vendor _site/
           cp -R SZ-test-ver1.0.1 _site/
+          cp -R natural-icons-test _site/
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:

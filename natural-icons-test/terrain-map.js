@@ -156,10 +156,13 @@
     ];
     neighborPaths = [];
     (window.SZ_NEIGHBORS || []).forEach(city => {
+      const adjacent = city.name === '东莞' || city.name === '惠州' || city.name === '香港';
+      const rings = [];
       (city.rings || []).forEach(ring => {
         if (!ring || ring.length < 3) return;
-        neighborPaths.push(ring.map(c => { const p = projection(c); return { x: p[0], y: mapHeight - p[1] }; }));
+        rings.push(ring.map(c => { const p = projection(c); return { x: p[0], y: mapHeight - p[1] }; }));
       });
+      if (rings.length) neighborPaths.push({ name: city.name, fill: adjacent ? '#E6D6B0' : '#D4A276', rings: rings });
     });
     projectedDistricts = geojson.features.map(feature => {
       const polygons = ringsFromFeature(feature).map(rings => {
@@ -294,7 +297,7 @@
       ring.forEach((p, i) => { const q = transform({ x: p.x, y: p.y, z: 0 }); i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); });
       g.closePath(); g.fill();
     };
-    neighborPaths.forEach(fillRing);
+    neighborPaths.forEach(entry => entry.rings.forEach(fillRing));
     cityPaths.forEach(fillRing);
     g.restore();
 
@@ -353,15 +356,17 @@
 
   function drawNeighbors() {
     if (!neighborPaths.length) return;
-    for (const ring of neighborPaths) {
-      context.beginPath();
-      ring.forEach((p, i) => { const q = transform({ x: p.x, y: p.y, z: 0 }); i ? context.lineTo(q.x, q.y) : context.moveTo(q.x, q.y); });
-      context.closePath();
-      context.fillStyle = '#D4A276';
-      context.fill();
-      context.strokeStyle = 'rgba(166,118,76,.6)';
-      context.lineWidth = 0.8;
-      context.stroke();
+    for (const entry of neighborPaths) {
+      for (const ring of entry.rings) {
+        context.beginPath();
+        ring.forEach((p, i) => { const q = transform({ x: p.x, y: p.y, z: 0 }); i ? context.lineTo(q.x, q.y) : context.moveTo(q.x, q.y); });
+        context.closePath();
+        context.fillStyle = entry.fill;
+        context.fill();
+        context.strokeStyle = entry.fill === '#E6D6B0' ? 'rgba(178,152,112,.55)' : 'rgba(166,118,76,.6)';
+        context.lineWidth = 0.8;
+        context.stroke();
+      }
     }
   }
 
@@ -732,6 +737,29 @@
     return anchors;
   }
 
+  const NEIGHBOR_LABELS = [
+    { name: '东莞', lon: 113.95, lat: 22.86 },
+    { name: '惠州', lon: 114.46, lat: 22.71 },
+    { name: '香港', lon: 114.10, lat: 22.40 }
+  ];
+  function drawNeighborLabels() {
+    if (!projection) return;
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.font = '800 12px "Microsoft YaHei",system-ui,sans-serif';
+    for (const label of NEIGHBOR_LABELS) {
+      const projected = projection([label.lon, label.lat]);
+      const point = transform({ x: projected[0], y: mapHeight - projected[1], z: 0 });
+      if (point.x < -60 || point.x > canvasWidth + 60 || point.y < -60 || point.y > canvasHeight + 60) continue;
+      context.lineJoin = 'round';
+      context.lineWidth = 4;
+      context.strokeStyle = 'rgba(255,255,255,.85)';
+      context.strokeText(label.name, point.x, point.y);
+      context.fillStyle = '#3b3226';
+      context.fillText(label.name, point.x, point.y);
+    }
+  }
+
   let landmarkAnchors = new Map();
   function render() {
     if (!projection || !canvasWidth || !canvasHeight) return;
@@ -740,6 +768,7 @@
     drawNeighbors();
     drawTerrain();
     drawDistricts();
+    drawNeighborLabels();
     landmarkAnchors = drawLandmarks();
     if (compass) compass.style.transform = `rotate(${-camera.yaw * 180 / Math.PI}deg)`;
     if (window.cityTerrainHook) window.cityTerrainHook();

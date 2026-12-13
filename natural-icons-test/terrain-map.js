@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
   const canvas = document.getElementById('cityMap3D');
   const context = canvas.getContext('2d', { alpha: false });
   const loading = document.getElementById('mapLoading');
@@ -248,7 +248,16 @@
     const mapH = projectedBounds[1][1] - projectedBounds[0][1];
     const widthAtYaw = mapW * Math.abs(Math.cos(camera.yaw)) + mapH * Math.abs(Math.sin(camera.yaw));
     const heightAtYaw = (mapW * Math.abs(Math.sin(camera.yaw)) + mapH * Math.abs(Math.cos(camera.yaw))) * Math.sin(camera.elevation) + 160 * Math.cos(camera.elevation);
-    scale = Math.min(canvasWidth / widthAtYaw, canvasHeight / heightAtYaw) * 0.95 * camera.zoom;
+    const base = Math.min(canvasWidth / widthAtYaw, canvasHeight / heightAtYaw) * 0.95;
+    /* cap zoom-in at 1:200000 (1 CSS px = 0.264 mm) */
+    if (geoBounds && mapW > 0 && base > 0) {
+      const cityMeters = (geoBounds[2] - geoBounds[0]) * 102600;
+      const maxMetersPerPx = 200000 * 0.264 / 1000 * 0.94;
+      const maxScale = cityMeters / (mapW * maxMetersPerPx);
+      if (maxScale > 0) camera.zoom = Math.min(camera.zoom, maxScale / base);
+      camera.zoom = Math.max(0.72, camera.zoom);
+    }
+    scale = base * camera.zoom;
   }
 
   function colorForHeight(meters, shade) {
@@ -805,7 +814,7 @@
   }
 
   function setZoom(value) {
-    camera.zoom = clamp(value, 0.72, 3.6);
+    camera.zoom = clamp(value, 0.72, 24);
     window.dispatchEvent(new CustomEvent('city-map-zoom', { detail: camera.zoom }));
     render();
   }
@@ -819,12 +828,29 @@
     render();
   }
 
+  const touchPoints = new Map();
+  let pinchStart = null;
   canvas.addEventListener('pointerdown', event => {
+    touchPoints.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    try{canvas.setPointerCapture(event.pointerId);}catch(_e){}
+    if (touchPoints.size >= 2) {
+      const pts = [...touchPoints.values()];
+      pinchStart = { dist: Math.max(1, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)), zoom: camera.zoom };
+      pointerStart = null;
+      didDrag = true;
+      return;
+    }
     pointerStart = { x: event.clientX, y: event.clientY, yaw: camera.yaw, elevation: camera.elevation, panX: panX, panY: panY, id: event.pointerId };
     didDrag = false;
-    canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener('pointermove', event => {
+    if (touchPoints.has(event.pointerId)) touchPoints.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pinchStart && touchPoints.size >= 2) {
+      const pts = [...touchPoints.values()];
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      setZoom(pinchStart.zoom * (d / pinchStart.dist));
+      return;
+    }
     if (pointerStart && pointerStart.id === event.pointerId) {
       const dx = event.clientX - pointerStart.x, dy = event.clientY - pointerStart.y;
       if (Math.abs(dx) + Math.abs(dy) > 3) didDrag = true;
@@ -847,6 +873,8 @@
     }
   });
   canvas.addEventListener('pointerup', event => {
+    touchPoints.delete(event.pointerId);
+    if (touchPoints.size < 2) pinchStart = null;
     if (!pointerStart || pointerStart.id !== event.pointerId) return;
     const rect = canvas.getBoundingClientRect();
     if (!didDrag) {
@@ -860,7 +888,7 @@
     }
     pointerStart = null;
   });
-  canvas.addEventListener('pointercancel', () => { pointerStart = null; });
+  canvas.addEventListener('pointercancel', event => { touchPoints.delete(event.pointerId); if (touchPoints.size < 2) pinchStart = null; pointerStart = null; });
   canvas.addEventListener('wheel', event => {
     event.preventDefault();
     setZoom(camera.zoom * (event.deltaY < 0 ? 1.1 : 0.91));

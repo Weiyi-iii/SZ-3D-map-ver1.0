@@ -838,7 +838,7 @@ function fitScale(){
 }
 function clampView(){
   const fit=fitScale();
-  minScale=fit*0.85; maxScale=Math.min(fit*7, 98496/(WW*52.8));
+  minScale=fit*0.85; maxScale=Math.min(fit*25, 98496/(WW*13.2));
   scale=Math.max(minScale,Math.min(maxScale,scale));
   const w=WW*scale,h=WH*scale;
   const padX=vw*0.2, padY=vh*0.2;

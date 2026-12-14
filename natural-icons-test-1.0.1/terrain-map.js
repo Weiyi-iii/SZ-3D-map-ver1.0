@@ -249,10 +249,10 @@
     const widthAtYaw = mapW * Math.abs(Math.cos(camera.yaw)) + mapH * Math.abs(Math.sin(camera.yaw));
     const heightAtYaw = (mapW * Math.abs(Math.sin(camera.yaw)) + mapH * Math.abs(Math.cos(camera.yaw))) * Math.sin(camera.elevation) + 160 * Math.cos(camera.elevation);
     const base = Math.min(canvasWidth / widthAtYaw, canvasHeight / heightAtYaw) * 0.95;
-    /* cap zoom-in at 1:200000 (1 CSS px = 0.264 mm) */
+    /* cap zoom-in at 1:50000 (1 CSS px = 0.264 mm) */
     if (geoBounds && mapW > 0 && base > 0) {
       const cityMeters = (geoBounds[2] - geoBounds[0]) * 102600;
-      const maxMetersPerPx = 200000 * 0.264 / 1000 * 0.94;
+      const maxMetersPerPx = 50000 * 0.264 / 1000 * 0.94;
       const maxScale = cityMeters / (mapW * maxMetersPerPx);
       if (maxScale > 0) camera.zoom = Math.min(camera.zoom, maxScale / base);
       camera.zoom = Math.max(0.72, camera.zoom);
@@ -814,11 +814,16 @@
   }
 
   function setZoom(value) {
-    camera.zoom = clamp(value, 0.72, 24);
+    camera.zoom = clamp(value, 0.72, 64);
     window.dispatchEvent(new CustomEvent('city-map-zoom', { detail: camera.zoom }));
     render();
   }
 
+  function panLimit() {
+    const mapW = projectedBounds[1][0] - projectedBounds[0][0];
+    const mapH = projectedBounds[1][1] - projectedBounds[0][1];
+    return Math.max(Math.max(canvasWidth, canvasHeight) * 1.1, Math.max(mapW, mapH) * scale * 0.55);
+  }
   function reset() {
     panX = 0; panY = 0;
     camera.yaw = window.matchMedia('(max-width: 700px)').matches ? 0.58 : 0.34;
@@ -861,7 +866,7 @@
         } else {
           panX = pointerStart.panX + dx;
           panY = pointerStart.panY + dy;
-          const lim = Math.max(canvasWidth, canvasHeight) * 1.1;
+          const lim = panLimit();
           panX = clamp(panX, -lim, lim); panY = clamp(panY, -lim, lim);
         }
         render();
@@ -909,7 +914,7 @@
     if (!p) return;
     panX += canvasWidth / 2 - p.x;
     panY += canvasHeight / 2 - p.y;
-    const lim = Math.max(canvasWidth, canvasHeight) * 1.1;
+    const lim = panLimit();
     panX = clamp(panX, -lim, lim); panY = clamp(panY, -lim, lim);
     render();
   }

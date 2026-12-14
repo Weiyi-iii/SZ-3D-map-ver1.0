@@ -30,7 +30,23 @@ jobs:
           cp index.html 3d-map.js manifest.webmanifest service-worker.js _site/
           cp -R data icons vendor _site/
           cp -R SZ-test-ver1.0.1 _site/
-          cp -R natural-icons-test _site/
+          for d in natural-icons-test*; do
+            if [ -d "$d" ]; then cp -R "$d" _site/; fi
+          done
+          {
+            echo '<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
+            echo '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            echo '<title>深游图 · 版本列表</title>'
+            echo '<style>body{font-family:system-ui,"Microsoft YaHei",sans-serif;max-width:760px;margin:40px auto;padding:0 18px;line-height:1.9;color:#22303a;background:#f7f9fb}code{background:#eef3f7;padding:2px 6px;border-radius:6px}li{margin:6px 0}a{color:#7a4bac}</style>'
+            echo '<h1>深游图 · 深圳城市探索地图</h1>'
+            echo '<p>每个版本都有独立地址，旧版本不会被覆盖。最新版本在最上面。</p><ul>'
+            for d in $(ls -d natural-icons-test-* 2>/dev/null | sort -V -r); do
+              echo "<li><a href=\"./$d/\">$d</a></li>"
+            done
+            echo '</ul>'
+            echo '<p>原始版本 v1.0：<a href="./natural-icons-test/">natural-icons-test</a></p>'
+            echo '<p>本页由 GitHub Actions 在每次部署时自动生成。</p></html>'
+          } > _site/versions.html
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:

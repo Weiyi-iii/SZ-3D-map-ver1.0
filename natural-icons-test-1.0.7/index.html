@@ -479,6 +479,11 @@ html[data-theme="dark"] .day.sel{background:rgba(153,102,204,.30);color:#c9a6f0}
 .pin .foot{position:absolute;left:-5px;bottom:3px;width:17px;height:17px;border-radius:50%;background:var(--p);border:2px solid #fff;display:grid;place-items:center;z-index:3;box-shadow:0 2px 5px rgba(0,0,0,.3);pointer-events:none}
 .pin .foot[hidden]{display:none}
 .pin .foot svg{width:11px;height:11px;fill:#fff}
+.clist{max-height:46dvh;overflow:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0 12px}
+.clrow{display:flex;align-items:center;gap:8px;width:100%;padding:6px;border-radius:10px;background:var(--p-soft);text-align:left}
+.clrow img{width:52px;height:40px;border-radius:8px;object-fit:cover;flex:none}
+.clrow b{display:block;font-size:calc(13px * var(--fs,1));color:var(--txt)}
+.clrow small{display:block;font-size:calc(11px * var(--fs,1));color:var(--txt);opacity:.7;margin-top:1px}
 </style>
 </head>
 <body>
@@ -691,6 +696,16 @@ html[data-theme="dark"] .day.sel{background:rgba(153,102,204,.30);color:#c9a6f0}
   </div>
 </div>
 
+<div class="modal" id="clusterdlg">
+  <button class="mclose" data-close="clusterdlg" aria-label="close">×</button>
+  <h3 id="clustertitle">这里的地点</h3>
+  <div class="clist" id="clusterlist"></div>
+  <div class="row">
+    <button class="btn btn-o" id="clusterclose">关闭</button>
+    <button class="btn btn-p" id="clusterzoom">继续放大</button>
+  </div>
+</div>
+
 <div class="modal" id="confirmdlg">
   <h3 id="confirmtitle">确认删除</h3>
   <p id="confirmtext"></p>
@@ -740,7 +755,7 @@ html[data-theme="dark"] .day.sel{background:rgba(153,102,204,.30);color:#c9a6f0}
 <script src="vendor/d3-geo.min.js?v=20261213q"></script>
 <script src="data/map-data.js?v=20261213q"></script>
 <script src="data/neighbors.js?v=20261213q"></script>
-<script src="terrain-map.js?v=20261216b"></script>
+<script src="terrain-map.js?v=20261216c"></script>
 <script src="data.js?v=20261213q"></script>
 <script src="data/places-seven.js?v=20261214a"></script>
 <script>
@@ -894,7 +909,7 @@ function fitScale(){
 }
 function clampView(){
   const fit=fitScale();
-  minScale=fit*0.85; maxScale=Math.min(fit*25, 98496/(WW*13.2));
+  minScale=fit*0.85; maxScale=Math.min(fit*60, 98496/(WW*5.28));
   scale=Math.max(minScale,Math.min(maxScale,scale));
   const w=WW*scale,h=WH*scale;
   const padX=vw*0.2, padY=vh*0.2;
@@ -1211,15 +1226,32 @@ const RANK=['wutong','xianhu','szbay','dameisha','xichong','lianhua','talent','h
   'enshang','oct-wetland','luotian','yuanboyuan','qiniang'];
 const rankOf=id=>{const i=RANK.indexOf(id);return i<0?99:i;};
 let clusterOf={};
+let currentCluster=null;
+function openClusterList(c){
+  currentCluster=c;
+  const list=$('#clusterlist');list.innerHTML='';
+  const title=$('#clustertitle');
+  if(title)title.textContent=(lang==='en'?'Places grouped here ('+c.items.length+')':'这里聚集了 '+c.items.length+' 个地点');
+  c.items.forEach(p=>{
+    const row=document.createElement('button');row.type='button';row.className='clrow';
+    row.innerHTML='<img loading="lazy" src="'+p.photo+'" alt=""><span><b></b><small></small></span>';
+    row.querySelector('b').textContent=pname(p);
+    row.querySelector('small').textContent=ptype(p);
+    row.onclick=()=>{closeModal('#clusterdlg');focusPlace(p);};
+    list.appendChild(row);
+  });
+  openModal('#clusterdlg');
+}
+$('#clusterclose').onclick=()=>closeModal('#clusterdlg');
+$('#clusterzoom').onclick=()=>{const c=currentCluster;closeModal('#clusterdlg');if(c)zoomCluster(c);};
 function buildPins(){
-  PLACES.forEach(p=>{
-    const b=document.createElement('button');
+  PLACES.forEach(p=>{    const b=document.createElement('button');
     b.type='button';b.className='pin';b.dataset.id=p.id;
     b.innerHTML='<div class="frame"><img loading="lazy" decoding="async" src="'+p.photo+'" alt=""><div class="nm"></div></div><div class="tail"></div><span class="cnt" hidden></span><span class="foot" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="14.6" rx="5" ry="5.6"></ellipse><circle cx="5.6" cy="8.6" r="2"></circle><circle cx="9" cy="6.1" r="2"></circle><circle cx="12.7" cy="5.3" r="1.9"></circle><circle cx="16.2" cy="6.3" r="1.75"></circle><circle cx="18.8" cy="8.8" r="1.5"></circle></svg></span>';
     b.addEventListener('click',ev=>{
       ev.stopPropagation();
       const c=clusterOf[p.id];
-      if(c&&c.count>1){zoomCluster(c);}
+      if(c&&c.count>1){openClusterList(c);}
       else openDetail(p);
     });
     pinlayer.appendChild(b);
@@ -1415,7 +1447,14 @@ canvas.addEventListener('wheel',e=>{
   clampView(); needs=true; layoutPins();
 },{passive:false});
 
-$('#zin').onclick=()=>{if(mode==='3d'&&window.cityMap3D){window.cityMap3D.zoomBy(1.22);return;}const c={x:vw/2,y:vh/2};doubleTap(c);};
+$('#zin').onclick=()=>{
+  if(mode==='3d'&&window.cityMap3D){window.cityMap3D.zoomBy(1.22);return;}
+  const pt={x:vw/2,y:vh/2};
+  const wx0=(pt.x-tx)/scale, wy0=(pt.y-ty)/scale;
+  scale=Math.min(maxScale,scale*1.6);
+  tx=pt.x-wx0*scale; ty=pt.y-wy0*scale;
+  clampView(); needs=true; layoutPins();
+};
 $('#zout').onclick=()=>{if(mode==='3d'&&window.cityMap3D){window.cityMap3D.zoomBy(1/1.22);return;}scale=Math.max(minScale,scale/1.6);clampView();needs=true;layoutPins();};
 $('#zfit').onclick=()=>{if(mode==='3d'&&window.cityMap3D){window.cityMap3D.reset();return;}resetView();};
 

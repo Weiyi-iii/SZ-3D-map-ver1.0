@@ -273,10 +273,10 @@
     const widthAtYaw = mapW * Math.abs(Math.cos(camera.yaw)) + mapH * Math.abs(Math.sin(camera.yaw));
     const heightAtYaw = (mapW * Math.abs(Math.sin(camera.yaw)) + mapH * Math.abs(Math.cos(camera.yaw))) * Math.sin(camera.elevation) + 160 * Math.cos(camera.elevation);
     const base = Math.min(canvasWidth / widthAtYaw, canvasHeight / heightAtYaw) * 0.95;
-    /* cap zoom-in at 1:50000 (1 CSS px = 0.264 mm) */
+    /* cap zoom-in at 1:20000 (1 CSS px = 0.264 mm) */
     if (geoBounds && mapW > 0 && base > 0) {
       const cityMeters = (geoBounds[2] - geoBounds[0]) * 102600;
-      const maxMetersPerPx = 50000 * 0.264 / 1000 * 0.94;
+      const maxMetersPerPx = 20000 * 0.264 / 1000 * 0.94;
       const maxScale = cityMeters / (mapW * maxMetersPerPx);
       if (maxScale > 0) camera.zoom = Math.min(camera.zoom, maxScale / base);
       camera.zoom = Math.max(0.72, camera.zoom);
@@ -497,14 +497,21 @@
     if (!lod.depth || lod.depth.length < nT) lod.depth = new Float32Array(nT);
     const dep = lod.depth;
     const order = lod.order;
-    order.length = nT;
+    let visible = 0;
+    const cw = canvasWidth, ch = canvasHeight;
     for (let i = 0; i < nT; i += 1) {
       const t = tris[i];
-      dep[i] = (scr[t.a * 3 + 2] + scr[t.b * 3 + 2] + scr[t.c * 3 + 2]) / 3;
-      order[i] = i;
+      const a = t.a * 3, b = t.b * 3, c = t.c * 3;
+      const ax = scr[a], ay = scr[a + 1], bx = scr[b], by = scr[b + 1], cx = scr[c], cy = scr[c + 1];
+      if ((ax < -70 && bx < -70 && cx < -70) || (ax > cw + 70 && bx > cw + 70 && cx > cw + 70) ||
+          (ay < -70 && by < -70 && cy < -70) || (ay > ch + 70 && by > ch + 70 && cy > ch + 70)) continue;
+      dep[i] = (scr[a + 2] + scr[b + 2] + scr[c + 2]) / 3;
+      order[visible] = i;
+      visible += 1;
     }
+    order.length = visible;
     order.sort((i, j) => dep[i] - dep[j]);
-    for (let k = 0; k < nT; k += 1) {
+    for (let k = 0; k < visible; k += 1) {
       const t = tris[order[k]];
       const a = t.a * 3, b = t.b * 3, c = t.c * 3;
       context.beginPath();
@@ -921,7 +928,7 @@
   }
 
   function setZoom(value) {
-    camera.zoom = clamp(value, 0.72, 64);
+    camera.zoom = clamp(value, 0.72, 128);
     window.dispatchEvent(new CustomEvent('city-map-zoom', { detail: camera.zoom }));
     markInteraction();
     scheduleRender();

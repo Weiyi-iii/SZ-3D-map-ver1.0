@@ -847,7 +847,7 @@ const T={
   addEntry:'添加日程',editProfile:'编辑资料',uploadImg:'照片',uploadVid:'视频',note:'备注',place:'地点',
   timeLabel:'时间',dateLabel:'日期',typePlan:'计划',typeLog:'日志',deleteEntry:'删除',confirmDelete:'确认删除',confirmDelLog:'确定删除这条日志吗？此操作不可撤销。',confirmDelPlan:'确定删除这条计划吗？此操作不可撤销。',endDate:'结束日期',today:'今天',
   imported:'已导入日历',saved:'已保存',favAdded:'已收藏',favRemoved:'已取消收藏',located:'已定位',
-  searching:'搜索中…',notFound:'没有找到这个地方',notShenzhen:'只支持搜索深圳的地点，请换个深圳地名试试',notFoundShenzhen:'没有在深圳找到这个地点，请换个深圳地名试试',searchFailed:'搜索服务暂时不可用，请检查网络后再试',needPlace:'请输入深圳的地点名称',permFail:'无法获取位置，已使用市民中心作为起点',
+  searching:'搜索中…',notFound:'没有找到这个地方',notShenzhen:'只支持搜索深圳的地点，请换个深圳地名试试',notShenzhenPick:'只支持深圳的地点，请换个深圳地名试试',notFoundShenzhen:'没有在深圳找到这个地点，请换个深圳地名试试',searchFailed:'搜索服务暂时不可用，请检查网络后再试',needPlace:'请输入深圳的地点名称',permFail:'无法获取位置，已使用市民中心作为起点',
   mediaLabel:'日志媒体',langName:'中文',calHint:'点击日期做计划或写日志',days:['日','一','二','三','四','五','六'],
   months:['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'],aiLabel:'AI 解析',saveAiKey:'保存 AI Key'},
  en:{home:'Home',me:'Me',fitView:'Full map view',profile:'Profile',settings:'Settings',favorites:'Favorites',history:'Recent',calendar:'Calendar',chinaMap:'China',chinaMapTitle:'China overview',vpRotL:'Rotate left',vpRotR:'Rotate right',vpTiltUp:'Tilt up',vpTiltDown:'Tilt down',vpTopLabel:'Top',vpTopTitle:'Top-down view',language:'Language',fontSize:'Font size',fsSmall:'Small',fsStd:'Standard',fsMid:'Medium',fsLarge:'Large',themeLabel:'Theme',themeLight:'Light',themeDark:'Dark',themeSystem:'System',confirm:'OK',modifyAvatar:'Change photo',defaultAvatar:'Use default',viewAvatar:'View photo',chooseTime:'Choose time',chooseDate:'Choose date',planFuture:'Plans must be in the future',logPast:'Journals must be in the past',locationOff:'Location off; your position is not shown',
@@ -861,7 +861,7 @@ const T={
   addEntry:'Add entry',editProfile:'Edit profile',uploadImg:'Photo',uploadVid:'Video',note:'Note',place:'Place',
   timeLabel:'Time',dateLabel:'Date',typePlan:'Plan',typeLog:'Journal',deleteEntry:'Delete',confirmDelete:'Confirm delete',confirmDelLog:'Delete this journal entry? This cannot be undone.',confirmDelPlan:'Delete this plan? This cannot be undone.',endDate:'End date',today:'Today',
   imported:'Calendar imported',saved:'Saved',favAdded:'Added to favorites',favRemoved:'Removed',located:'Located',
-  searching:'Searching…',notFound:'No such place found',notShenzhen:'Only Shenzhen places are supported. Try a Shenzhen place name.',notFoundShenzhen:'No such place in Shenzhen. Try a Shenzhen place name.',searchFailed:'Search is temporarily unavailable. Check your connection and try again.',needPlace:'Enter a Shenzhen place name.',permFail:'Location unavailable, using Civic Center',
+  searching:'Searching…',notFound:'No such place found',notShenzhen:'Only Shenzhen places are supported. Try a Shenzhen place name.',notShenzhenPick:'Only Shenzhen places are supported. Try a Shenzhen place name.',notFoundShenzhen:'No such place in Shenzhen. Try a Shenzhen place name.',searchFailed:'Search is temporarily unavailable. Check your connection and try again.',needPlace:'Enter a Shenzhen place name.',permFail:'Location unavailable, using Civic Center',
   mediaLabel:'Journal media',langName:'English',calHint:'Tap a date to make a plan or write a journal',days:['S','M','T','W','T','F','S'],
   months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],aiLabel:'AI parser',saveAiKey:'Save AI key'}
 };
@@ -2538,6 +2538,7 @@ async function parseAndRun(){
  const fq=$('#freeq');
  const txt=fq?fq.value.trim():'';
  if(!txt){toast(L('needText'));return;}
+ if(isOutsideCityName(txt)){toast(t('notShenzhenPick'));const hint0=$('#freehint');if(hint0)hint0.textContent=t('notShenzhenPick');return;}
  REC.freeText=txt;
  const hint=$('#freehint');if(hint)hint.textContent=L('parsing');
  let parsed=null;const hasKey=!!localStorage.getItem('szq.aiKey');

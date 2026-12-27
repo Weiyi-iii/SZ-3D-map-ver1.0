@@ -491,7 +491,6 @@ html[data-theme="dark"] .recfoot{background:var(--ncard)}
 .subg{border-left:3px solid var(--p);padding-left:10px}
 .rtags{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}
 .rtag{font-size:calc(10.5px * var(--fs,1));font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(153,102,204,.12);color:var(--txt);white-space:nowrap}
-.rcard .rwhy{font-size:calc(11.5px * var(--fs,1));line-height:1.5;color:var(--txt);margin:0 0 4px;overflow-wrap:anywhere}
 .rcard .rmeta{font-size:calc(10.8px * var(--fs,1));line-height:1.4;color:var(--txt);opacity:.68;margin:0 0 6px;overflow-wrap:anywhere}
 .mini.on{background:var(--p);color:#fff}
 .indgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 10px}
@@ -2622,29 +2621,6 @@ function durText(min){
  if(min>=60){const h=min/60;return (Math.round(h*10)/10)+(lang==='en'?' h':' 小时');}
  return min+(lang==='en'?' min':' 分钟');
 }
-function recSubLabel(cat,sub){
- const c=CAT_BY[cat];const it=c&&c.subs.find(x=>x[0]===sub);
- return it?(lang==='en'?it[2]:it[1]):sub;
-}
-function recWhyText(p,d){
- const en=lang==='en';
- const labels=[];
- const push=v=>{if(v&&labels.indexOf(v)<0&&labels.length<3)labels.push(v);};
- if(REC.subs.size){
-  (p.subs||[]).forEach(s=>{if(REC.subs.has(p.cat+'|'+s))push(recSubLabel(p.cat,s));});
-  if(!labels.length&&REC.cats.has(p.cat)&&CAT_BY[p.cat])push(en?CAT_BY[p.cat].en:CAT_BY[p.cat].zh);
- }else if(REC.cats.size){
-  if(REC.cats.has(p.cat)&&CAT_BY[p.cat])push(en?CAT_BY[p.cat].en:CAT_BY[p.cat].zh);
- }
- if(REC.fee!=='any'&&REC.fee)push(t(REC.fee));
- if(REC.parking)push(L('parkNear'));
- if(!labels.length){
-  const sub=(p.subs&&p.subs[0])?recSubLabel(p.cat,p.subs[0]):ptype(p);
-  return en?('Type: '+sub+'; about '+d.toFixed(1)+' km from the start.'):('类型：'+sub+'；距出发点约 '+d.toFixed(1)+' km。');
- }
- const lead=en?'Matches your choices: ':'符合你的选择：';
- return lead+labels.join(en?', ':'、')+(en?('; about '+d.toFixed(1)+' km from the start.'):('；距出发点约 '+d.toFixed(1)+' km。'));
-}
 function recMetaText(p,d){
  const mode=REC.vehicle;
  const calc=(mode==='walk'||mode==='bike')?mode:(mode==='drive'?'car':'transit');
@@ -2664,10 +2640,9 @@ function showResults(list){
  const box=body.querySelector('.reslist');
  list.forEach(({p,d})=>{
   const c=document.createElement('div');c.className='rcard';
-  c.innerHTML='<img loading="lazy" src="'+p.photo+'" alt=""><div class="rb"><b></b><small></small><div class="rwhy"></div><div class="rmeta"></div><div class="rtags"></div><div class="rrow"><button class="mini fill" data-act="nav">'+t('go')+'</button><button class="mini" data-act="loc">'+L('viewMap')+'</button><button class="mini" data-act="open">'+t('open')+'</button><button class="mini star" data-fav aria-label="save"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6L7.1 19l.9-5.5-4-3.9L9.5 9z"></path></svg></button></div><div class="rrow rfb"><button class="mini like" data-fb="like">'+L('like')+'</button><button class="mini dislike" data-fb="dislike">'+L('dislike')+'</button></div></div>';
+  c.innerHTML='<img loading="lazy" src="'+p.photo+'" alt=""><div class="rb"><b></b><small></small><div class="rmeta"></div><div class="rtags"></div><div class="rrow"><button class="mini fill" data-act="nav">'+t('go')+'</button><button class="mini" data-act="loc">'+L('viewMap')+'</button><button class="mini" data-act="open">'+t('open')+'</button><button class="mini star" data-fav aria-label="save"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6L7.1 19l.9-5.5-4-3.9L9.5 9z"></path></svg></button></div><div class="rrow rfb"><button class="mini like" data-fb="like">'+L('like')+'</button><button class="mini dislike" data-fb="dislike">'+L('dislike')+'</button></div></div>';
   c.querySelector('b').textContent=pname(p);
-  c.querySelector('small').textContent=ptype(p);
-  c.querySelector('.rwhy').textContent=(lang==='en'?'Why: ':'推荐理由：')+recWhyText(p,d);
+  c.querySelector('small').textContent=ptype(p)+' · '+d.toFixed(1)+' km';
   c.querySelector('.rmeta').textContent=recMetaText(p,d);
   const rt=c.querySelector('.rtags');
   rt.innerHTML='<span class="rtag">'+escHtml(p.fee==='free'?t('free'):t('paid'))+'</span><span class="rtag">'+escHtml(p.parking==='yes'?L('parkNear'):L('parkNone'))+'</span>';

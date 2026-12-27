@@ -520,7 +520,6 @@ html[data-theme="dark"] .day.sel{background:rgba(153,102,204,.30);color:#c9a6f0}
 .clrow small{display:block;font-size:calc(11px * var(--fs,1));color:var(--txt);opacity:.7;margin-top:1px}
 
 /* ---------- map type visibility ---------- */
-#mode2d .toprow{display:flex;align-items:flex-start;gap:8px}
 #typebtn{position:relative;width:42px;height:38px;padding:0;border:0;border-radius:11px;background:var(--ncard);box-shadow:var(--nshadow-sm);display:grid;place-items:center;flex:none}
 #typebtn svg{width:21px;height:21px;fill:none;stroke:var(--p);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 #typebtn .eyeslash{display:none}
@@ -567,19 +566,17 @@ html[data-theme="dark"] #typebtn{background:var(--ncard2)}
     </div>
 
     <div id="mode2d">
-      <div class="toprow">
-        <button id="typebtn" type="button" aria-label="显示类型" title="显示类型" data-i18n-title="typeFilterBtn">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 12s3.5-6.2 9.4-6.2S21.4 12 21.4 12s-3.5 6.2-9.4 6.2S2.6 12 2.6 12z"></path><circle cx="12" cy="12" r="2.8"></circle><path class="eyeslash" d="M4 4l16 16"></path></svg>
-        </button>
-        <div id="viewtoggle" role="group" aria-label="2d3d">
-          <button type="button" data-mode="2d" aria-pressed="false">2D</button>
-          <button type="button" data-mode="3d" aria-pressed="true">3D</button>
-        </div>
-      </div>
+      <button id="typebtn" type="button" aria-label="显示类型" title="显示类型" data-i18n-title="typeFilterBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 12s3.5-6.2 9.4-6.2S21.4 12 21.4 12s-3.5 6.2-9.4 6.2S2.6 12 2.6 12z"></path><circle cx="12" cy="12" r="2.8"></circle><path class="eyeslash" d="M4 4l16 16"></path></svg>
+      </button>
       <div id="zoomstack">
         <button class="z" id="zin" aria-label="zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></button>
         <button class="z" id="zout" aria-label="zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"></path></svg></button>
         <button class="z" id="zfit" aria-label="全局视图" title="全局视图" data-i18n-title="fitView"><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M15 20h5v-5M9 20H4v-5"></path></svg></button>
+      </div>
+      <div id="viewtoggle" role="group" aria-label="2d3d">
+        <button type="button" data-mode="2d" aria-pressed="false">2D</button>
+        <button type="button" data-mode="3d" aria-pressed="true">3D</button>
       </div>
     </div>
 

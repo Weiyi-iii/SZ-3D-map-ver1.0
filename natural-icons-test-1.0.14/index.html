@@ -1404,7 +1404,7 @@ function openClusterList(c){
   if(title)title.textContent=(lang==='en'?'Places grouped here ('+c.items.length+')':'这里聚集了 '+c.items.length+' 个地点');
   c.items.forEach(p=>{
     const row=document.createElement('button');row.type='button';row.className='clrow';
-    row.innerHTML='<img loading="lazy" src="'+p.photo+'" alt=""><span><b></b><small></small></span>';
+    row.innerHTML='<img src="'+(p.thumb||p.photo)+'" alt=""><span><b></b><small></small></span>';
     row.querySelector('b').textContent=pname(p);
     row.querySelector('small').textContent=ptype(p);
     row.onclick=()=>{closeModal('#clusterdlg');focusPlace(p);};
@@ -1417,7 +1417,7 @@ $('#clusterzoom').onclick=()=>{const c=currentCluster;closeModal('#clusterdlg');
 function buildPins(){
   PLACES.forEach(p=>{    const b=document.createElement('button');
     b.type='button';b.className='pin';b.dataset.id=p.id;
-    b.innerHTML='<div class="frame"><img loading="lazy" decoding="async" src="'+p.photo+'" alt=""><div class="nm"></div></div><div class="tail"></div><span class="cnt" hidden></span><span class="foot" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="14.6" rx="5" ry="5.6"></ellipse><circle cx="5.6" cy="8.6" r="2"></circle><circle cx="9" cy="6.1" r="2"></circle><circle cx="12.7" cy="5.3" r="1.9"></circle><circle cx="16.2" cy="6.3" r="1.75"></circle><circle cx="18.8" cy="8.8" r="1.5"></circle></svg></span>';
+    b.innerHTML='<div class="frame"><img src="'+(p.thumb||p.photo)+'" alt=""><div class="nm"></div></div><div class="tail"></div><span class="cnt" hidden></span><span class="foot" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="14.6" rx="5" ry="5.6"></ellipse><circle cx="5.6" cy="8.6" r="2"></circle><circle cx="9" cy="6.1" r="2"></circle><circle cx="12.7" cy="5.3" r="1.9"></circle><circle cx="16.2" cy="6.3" r="1.75"></circle><circle cx="18.8" cy="8.8" r="1.5"></circle></svg></span>';
     b.addEventListener('click',ev=>{
       ev.stopPropagation();
       const c=clusterOf[p.id];
@@ -1800,7 +1800,7 @@ q.addEventListener('input',()=>{
   clearTimeout(searchTimer);
   const v=q.value;
   if(!v.trim()||isOutsideCityName(v)){suggest.classList.add('hidden');return;}
-  const loc=localMatches(v).map(p=>({kind:'local',id:p.id,name:p.name,area:p.area,photo:p.photo}));
+  const loc=localMatches(v).map(p=>({kind:'local',id:p.id,name:p.name,area:p.area,photo:(p.thumb||p.photo)}));
   showSuggest(loc,false);
   searchTimer=setTimeout(()=>onlineSuggest(v),420);
 });
@@ -1814,7 +1814,7 @@ async function onlineSuggest(v){
     if(!all.length||!inShenzhen(all[0].lon,all[0].lat))return;
     const res=all.filter(r=>inShenzhen(r.lon,r.lat));
     if(q.value!==v||!res.length||suppressSuggest)return;
-    const loc=localMatches(v).map(p=>({kind:'local',id:p.id,name:p.name,area:p.area,photo:p.photo}));
+    const loc=localMatches(v).map(p=>({kind:'local',id:p.id,name:p.name,area:p.area,photo:(p.thumb||p.photo)}));
     const names=loc.map(x=>x.name);
     const extra=res.filter(r=>names.indexOf(r.name)<0).map(r=>({kind:'geo',name:r.name,lon:r.lon,lat:r.lat,display:r.display,photo:'',area:r.display,source:'OSM'}));
     showSuggest(loc.concat(extra),true);
@@ -1958,8 +1958,10 @@ function renderGallery(p){
   track.innerHTML='';
   photos.forEach((src,i)=>{
     const img=document.createElement('img');
-    img.src=src;img.alt=pname(p)+(photos.length>1?' '+(i+1):'');
-    img.loading=i===0?'eager':'lazy';img.decoding='async';
+    img.alt=pname(p)+(photos.length>1?' '+(i+1):'');
+    img.loading='eager';
+    img.onerror=()=>{if(!img.dataset.fallback){img.dataset.fallback='1';img.src=p.thumb||p.photo;}};
+    img.src=src;
     track.appendChild(img);
   });
   const multi=photos.length>1;
@@ -2023,7 +2025,7 @@ function renderFavs(){
   if(!list.length){box.innerHTML='<div class="empty">'+t('emptyFav')+'</div>';return;}
   list.forEach(p=>{
     const row=document.createElement('div');row.className='fav-item';
-    row.innerHTML='<img src="'+p.photo+'" alt=""><div><b></b><small></small></div><button class="open"></button>';
+    row.innerHTML='<img src="'+(p.thumb||p.photo)+'" alt=""><div><b></b><small></small></div><button class="open"></button>';
     row.querySelector('b').textContent=pname(p);
     row.querySelector('small').textContent=ptype(p);
     row.querySelector('.open').textContent=t('open');
@@ -2234,6 +2236,7 @@ function enrichPlaces(list){
    p.metroDist=vt&&vt.m!=null?vt.m:null;
    p.busDist=vt&&vt.b!=null?vt.b:null;
    const pg=window.SZ_GALLERIES&&window.SZ_GALLERIES[p.id];
+    p.thumb='photos/t/'+p.id+'.jpg';
    if(pg){
      if(pg.main)p.photo=pg.main;
      p.photos=(Array.isArray(pg.photos)?pg.photos:[]).filter(Boolean).slice(0,8);
@@ -2317,7 +2320,7 @@ function renderHist(){
  box.appendChild(cbtn);
  list.forEach(p=>{
   const row=document.createElement('div');row.className='fav-item';
-  row.innerHTML='<img loading="lazy" src="'+p.photo+'" alt=""><div><b></b><small></small></div><button class="open"></button>';
+  row.innerHTML='<img src="'+(p.thumb||p.photo)+'" alt=""><div><b></b><small></small></div><button class="open"></button>';
   row.querySelector('b').textContent=pname(p);
   row.querySelector('small').textContent=ptype(p);
   row.querySelector('.open').textContent=t('open');
@@ -2640,7 +2643,7 @@ function showResults(list){
  const box=body.querySelector('.reslist');
  list.forEach(({p,d})=>{
   const c=document.createElement('div');c.className='rcard';
-  c.innerHTML='<img loading="lazy" src="'+p.photo+'" alt=""><div class="rb"><b></b><small></small><div class="rmeta"></div><div class="rtags"></div><div class="rrow"><button class="mini fill" data-act="nav">'+t('go')+'</button><button class="mini" data-act="loc">'+L('viewMap')+'</button><button class="mini" data-act="open">'+t('open')+'</button><button class="mini star" data-fav aria-label="save"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6L7.1 19l.9-5.5-4-3.9L9.5 9z"></path></svg></button></div><div class="rrow rfb"><button class="mini like" data-fb="like">'+L('like')+'</button><button class="mini dislike" data-fb="dislike">'+L('dislike')+'</button></div></div>';
+  c.innerHTML='<img src="'+(p.thumb||p.photo)+'" alt=""><div class="rb"><b></b><small></small><div class="rmeta"></div><div class="rtags"></div><div class="rrow"><button class="mini fill" data-act="nav">'+t('go')+'</button><button class="mini" data-act="loc">'+L('viewMap')+'</button><button class="mini" data-act="open">'+t('open')+'</button><button class="mini star" data-fav aria-label="save"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6L7.1 19l.9-5.5-4-3.9L9.5 9z"></path></svg></button></div><div class="rrow rfb"><button class="mini like" data-fb="like">'+L('like')+'</button><button class="mini dislike" data-fb="dislike">'+L('dislike')+'</button></div></div>';
   c.querySelector('b').textContent=pname(p);
   c.querySelector('small').textContent=ptype(p)+' · '+d.toFixed(1)+' km';
   c.querySelector('.rmeta').textContent=recMetaText(p,d);

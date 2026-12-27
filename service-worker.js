@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shenzhen-city-quest-v21';
+const CACHE_NAME = 'shenzhen-city-quest-v23';
 const APP_FILES = [
   './',
   './index.html',
@@ -29,7 +29,12 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const request = event.request;
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  // Versioned folders have their own static entry points; never let the root PWA cache them.
+  const scopePath = new URL(self.registration.scope).pathname;
+  const relativePath = url.pathname.slice(scopePath.length);
+  if (relativePath.startsWith('natural-icons-test')) return;
   event.respondWith(
     caches.match(request).then(cached => cached || fetch(request).then(response => {
       if (response.ok) {

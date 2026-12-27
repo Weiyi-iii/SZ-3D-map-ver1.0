@@ -557,7 +557,7 @@ html[data-theme="dark"] .day.sel{background:rgba(153,102,204,.30);color:#c9a6f0}
       <div id="zoomstack">
         <button class="z" id="zin" aria-label="zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></button>
         <button class="z" id="zout" aria-label="zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"></path></svg></button>
-        <button class="z" id="zfit" aria-label="fit"><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M15 20h5v-5M9 20H4v-5"></path></svg></button>
+        <button class="z" id="zfit" aria-label="全局视图" title="全局视图" data-i18n-title="fitView"><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M15 20h5v-5M9 20H4v-5"></path></svg></button>
       </div>
     </div>
 
@@ -836,7 +836,7 @@ window.addEventListener('unhandledrejection',function(e){fatal('异步错误: '+
 
 /* ---------------- i18n ---------------- */
 const T={
- zh:{home:'首页',me:'个人',profile:'个人资料',settings:'设置',favorites:'收藏',history:'最近浏览',calendar:'日历',chinaMap:'全国',chinaMapTitle:'中国全图',vpRotL:'向左旋转',vpRotR:'向右旋转',vpTiltUp:'抬高视角',vpTiltDown:'降低视角',vpTopLabel:'俯视',vpTopTitle:'切换俯视视角',language:'语言',fontSize:'字体',fsSmall:'小',fsStd:'标准',fsMid:'中',fsLarge:'大',themeLabel:'主题',themeLight:'白',themeDark:'黑',themeSystem:'跟随系统',confirm:'确定',modifyAvatar:'修改头像',defaultAvatar:'使用默认头像',viewAvatar:'查看头像',chooseTime:'选择时间',chooseDate:'选择日期',planFuture:'只能在将来的时间做计划',logPast:'只能在过去的时间写日志',locationOff:'未开启定位，地图上不会显示你的位置',
+ zh:{home:'首页',me:'个人',fitView:'全局视图',profile:'个人资料',settings:'设置',favorites:'收藏',history:'最近浏览',calendar:'日历',chinaMap:'全国',chinaMapTitle:'中国全图',vpRotL:'向左旋转',vpRotR:'向右旋转',vpTiltUp:'抬高视角',vpTiltDown:'降低视角',vpTopLabel:'俯视',vpTopTitle:'切换俯视视角',language:'语言',fontSize:'字体',fsSmall:'小',fsStd:'标准',fsMid:'中',fsLarge:'大',themeLabel:'主题',themeLight:'白',themeDark:'黑',themeSystem:'跟随系统',confirm:'确定',modifyAvatar:'修改头像',defaultAvatar:'使用默认头像',viewAvatar:'查看头像',chooseTime:'选择时间',chooseDate:'选择日期',planFuture:'只能在将来的时间做计划',logPast:'只能在过去的时间写日志',locationOff:'未开启定位，地图上不会显示你的位置',
   avatar:'头像',nickname:'昵称',save:'保存',cancel:'取消',go:'去',no:'不去',navigate:'导航',
   recommendTitle:'我们去哪儿？',navTitle:'选择导航',navHint:'将在地图应用中打开路线导航',
   searchPh:'搜索 / 推荐我想去的地点',emptyFav:'还没有收藏地点',plans:'条计划',free:'免费',paid:'收费',
@@ -847,10 +847,10 @@ const T={
   addEntry:'添加日程',editProfile:'编辑资料',uploadImg:'照片',uploadVid:'视频',note:'备注',place:'地点',
   timeLabel:'时间',dateLabel:'日期',typePlan:'计划',typeLog:'日志',deleteEntry:'删除',confirmDelete:'确认删除',confirmDelLog:'确定删除这条日志吗？此操作不可撤销。',confirmDelPlan:'确定删除这条计划吗？此操作不可撤销。',endDate:'结束日期',today:'今天',
   imported:'已导入日历',saved:'已保存',favAdded:'已收藏',favRemoved:'已取消收藏',located:'已定位',
-  searching:'搜索中…',notFound:'没有找到这个地方',permFail:'无法获取位置，已使用市民中心作为起点',
+  searching:'搜索中…',notFound:'没有找到这个地方',notShenzhen:'只支持搜索深圳的地点，请换个深圳地名试试',notFoundShenzhen:'没有在深圳找到这个地点，请换个深圳地名试试',searchFailed:'搜索服务暂时不可用，请检查网络后再试',needPlace:'请输入深圳的地点名称',permFail:'无法获取位置，已使用市民中心作为起点',
   mediaLabel:'日志媒体',langName:'中文',calHint:'点击日期做计划或写日志',days:['日','一','二','三','四','五','六'],
   months:['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'],aiLabel:'AI 解析',saveAiKey:'保存 AI Key'},
- en:{home:'Home',me:'Me',profile:'Profile',settings:'Settings',favorites:'Favorites',history:'Recent',calendar:'Calendar',chinaMap:'China',chinaMapTitle:'China overview',vpRotL:'Rotate left',vpRotR:'Rotate right',vpTiltUp:'Tilt up',vpTiltDown:'Tilt down',vpTopLabel:'Top',vpTopTitle:'Top-down view',language:'Language',fontSize:'Font size',fsSmall:'Small',fsStd:'Standard',fsMid:'Medium',fsLarge:'Large',themeLabel:'Theme',themeLight:'Light',themeDark:'Dark',themeSystem:'System',confirm:'OK',modifyAvatar:'Change photo',defaultAvatar:'Use default',viewAvatar:'View photo',chooseTime:'Choose time',chooseDate:'Choose date',planFuture:'Plans must be in the future',logPast:'Journals must be in the past',locationOff:'Location off; your position is not shown',
+ en:{home:'Home',me:'Me',fitView:'Full map view',profile:'Profile',settings:'Settings',favorites:'Favorites',history:'Recent',calendar:'Calendar',chinaMap:'China',chinaMapTitle:'China overview',vpRotL:'Rotate left',vpRotR:'Rotate right',vpTiltUp:'Tilt up',vpTiltDown:'Tilt down',vpTopLabel:'Top',vpTopTitle:'Top-down view',language:'Language',fontSize:'Font size',fsSmall:'Small',fsStd:'Standard',fsMid:'Medium',fsLarge:'Large',themeLabel:'Theme',themeLight:'Light',themeDark:'Dark',themeSystem:'System',confirm:'OK',modifyAvatar:'Change photo',defaultAvatar:'Use default',viewAvatar:'View photo',chooseTime:'Choose time',chooseDate:'Choose date',planFuture:'Plans must be in the future',logPast:'Journals must be in the past',locationOff:'Location off; your position is not shown',
   avatar:'Avatar',nickname:'Nickname',save:'Save',cancel:'Cancel',go:'Go',no:'Not now',navigate:'Navigate',
   recommendTitle:'Where shall we go?',navTitle:'Choose navigation',navHint:'Route opens in a map app',
   searchPh:'Search / recommend a place',emptyFav:'No favorites yet',plans:'plans',free:'Free',paid:'Paid',
@@ -861,7 +861,7 @@ const T={
   addEntry:'Add entry',editProfile:'Edit profile',uploadImg:'Photo',uploadVid:'Video',note:'Note',place:'Place',
   timeLabel:'Time',dateLabel:'Date',typePlan:'Plan',typeLog:'Journal',deleteEntry:'Delete',confirmDelete:'Confirm delete',confirmDelLog:'Delete this journal entry? This cannot be undone.',confirmDelPlan:'Delete this plan? This cannot be undone.',endDate:'End date',today:'Today',
   imported:'Calendar imported',saved:'Saved',favAdded:'Added to favorites',favRemoved:'Removed',located:'Located',
-  searching:'Searching…',notFound:'No such place found',permFail:'Location unavailable, using Civic Center',
+  searching:'Searching…',notFound:'No such place found',notShenzhen:'Only Shenzhen places are supported. Try a Shenzhen place name.',notFoundShenzhen:'No such place in Shenzhen. Try a Shenzhen place name.',searchFailed:'Search is temporarily unavailable. Check your connection and try again.',needPlace:'Enter a Shenzhen place name.',permFail:'Location unavailable, using Civic Center',
   mediaLabel:'Journal media',langName:'English',calHint:'Tap a date to make a plan or write a journal',days:['S','M','T','W','T','F','S'],
   months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],aiLabel:'AI parser',saveAiKey:'Save AI key'}
 };
@@ -1032,7 +1032,8 @@ function centerOn(lon,lat,sc){
 }
 function resetView(){
   const fit=fitScale();
-  scale=fit*1.5;
+  /* 全局视图：完整显示深圳，而不是停在城市的局部视图 */
+  scale=fit;
   const cx=114.06, cy=22.55;
   centerOn(cx,cy,scale);
 }
@@ -1674,6 +1675,106 @@ function localMatches(str){
   if(!s)return [];
   return PLACES.filter(p=>(p.name+p.en+p.type+p.typeEn+p.area).toLowerCase().indexOf(s)>=0);
 }
+function normAdminName(s){
+  return String(s||'').toLowerCase().replace(/[\s·・]/g,'').replace(/(特别行政区|维吾尔自治区|壮族自治区|回族自治区|自治区|省|市)$/,'');
+}
+const OUTSIDE_ADMIN_NAMES=new Set(`北京|天津|河北|山西|内蒙古|辽宁
+吉林|黑龙江|上海|江苏|浙江|安徽
+福建|江西|山东|河南|湖北|湖南
+广东|广西|海南|重庆|四川|贵州
+云南|西藏|陕西|甘肃|青海|宁夏
+新疆|石家庄|唐山|秦皇岛|邯郸|邢台
+保定|张家口|承德|沧州|廊坊|衡水
+太原|大同|阳泉|长治|晋城|朔州
+晋中|运城|忻州|临汾|吕梁|呼和浩特
+包头|乌海|赤峰|通辽|鄂尔多斯|呼伦贝尔
+巴彦淖尔|乌兰察布|兴安盟|锡林郭勒盟|阿拉善盟|沈阳
+大连|鞍山|抚顺|本溪|丹东|锦州
+营口|阜新|辽阳|盘锦|铁岭|朝阳
+葫芦岛|长春|四平|辽源|通化|白山
+松原|白城|延边朝鲜族自治州|哈尔滨|齐齐哈尔|鸡西
+鹤岗|双鸭山|大庆|伊春|佳木斯|七台河
+牡丹江|黑河|绥化|大兴安岭地区|南京|无锡
+徐州|常州|苏州|南通|连云港|淮安
+盐城|扬州|镇江|泰州|宿迁|杭州
+宁波|温州|嘉兴|湖州|绍兴|金华
+衢州|舟山|台州|丽水|合肥|芜湖
+蚌埠|淮南|马鞍山|淮北|铜陵|安庆
+黄山|滁州|阜阳|宿州|六安|亳州
+池州|宣城|福州|厦门|莆田|三明
+泉州|漳州|南平|龙岩|宁德|南昌
+景德镇|萍乡|九江|新余|鹰潭|赣州
+吉安|宜春|抚州|上饶|济南|青岛
+淄博|枣庄|东营|烟台|潍坊|济宁
+泰安|威海|日照|临沂|德州|聊城
+滨州|菏泽|郑州|开封|洛阳|平顶山
+安阳|鹤壁|新乡|焦作|濮阳|许昌
+漯河|三门峡|南阳|商丘|信阳|周口
+驻马店|武汉|黄石|十堰|宜昌|襄阳
+鄂州|荆门|孝感|荆州|黄冈|咸宁
+随州|恩施土家族苗族自治州|长沙|株洲|湘潭|衡阳
+邵阳|岳阳|常德|张家界|益阳|郴州
+永州|怀化|娄底|湘西土家族苗族自治州|广州|韶关
+珠海|汕头|佛山|江门|湛江|茂名
+肇庆|惠州|梅州|汕尾|河源|阳江
+清远|东莞|中山|潮州|揭阳|云浮
+南宁|柳州|桂林|梧州|北海|防城港
+钦州|贵港|玉林|百色|贺州|河池
+来宾|崇左|海口|三亚|三沙|儋州
+成都|自贡|攀枝花|泸州|德阳|绵阳
+广元|遂宁|内江|乐山|南充|眉山
+宜宾|广安|达州|雅安|巴中|资阳
+阿坝藏族羌族自治州|甘孜藏族自治州|凉山彝族自治州|贵阳|六盘水|遵义
+安顺|毕节|铜仁|黔西南布依族苗族自治州|黔东南苗族侗族自治州|黔南布依族苗族自治州
+昆明|曲靖|玉溪|保山|昭通|丽江
+普洱|临沧|楚雄彝族自治州|红河哈尼族彝族自治州|文山壮族苗族自治州|西双版纳傣族自治州
+大理白族自治州|德宏傣族景颇族自治州|怒江傈僳族自治州|迪庆藏族自治州|拉萨|日喀则
+昌都|林芝|山南|那曲|阿里地区|西安
+铜川|宝鸡|咸阳|渭南|延安|汉中
+榆林|安康|商洛|兰州|嘉峪关|金昌
+白银|天水|武威|张掖|平凉|酒泉
+庆阳|定西|陇南|临夏回族自治州|甘南藏族自治州|西宁
+海东|海北藏族自治州|黄南藏族自治州|海南藏族自治州|果洛藏族自治州|玉树藏族自治州
+海西蒙古族藏族自治州|银川|石嘴山|吴忠|固原|中卫
+乌鲁木齐|克拉玛依|吐鲁番|哈密|昌吉回族自治州|博尔塔拉蒙古自治州
+巴音郭楞蒙古自治州|阿克苏地区|克孜勒苏柯尔克孜自治州|喀什地区|和田地区|伊犁哈萨克自治州
+塔城地区|阿勒泰地区|香港|澳门|台湾|台北
+高雄|台中|台南|新北|桃园|基隆
+新竹|嘉义|东京|大阪|京都|札幌
+福冈|首尔|釜山|济州|新加坡|吉隆坡
+曼谷|普吉|巴厘岛|东京都|纽约|洛杉矶
+旧金山|西雅图|芝加哥|波士顿|华盛顿|伦敦
+巴黎|柏林|罗马|马德里|巴塞罗那|莫斯科
+迪拜|悉尼|墨尔本|多伦多|温哥华|新德里
+孟买|河内|胡志明|马尼拉|雅加达|中国
+美国|日本|韩国|英国|法国|德国
+意大利|西班牙|俄罗斯|澳大利亚|加拿大|印度
+泰国|越南|菲律宾|印度尼西亚|马来西亚`.split('|').filter(Boolean).map(normAdminName));
+function isOutsideCityName(s){
+  return OUTSIDE_ADMIN_NAMES.has(normAdminName(s));
+}
+function ringHasLonLat(ring,lon,lat){
+  let inside=false;
+  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+    const a=ring[i],b=ring[j];
+    if(((a.lat>lat)!==(b.lat>lat)) && lon < (b.lon-a.lon)*(lat-a.lat)/(b.lat-a.lat)+a.lon)inside=!inside;
+  }
+  return inside;
+}
+function inShenzhen(lon,lat){
+  if(typeof lon!=='number'||typeof lat!=='number'||!isFinite(lon)||!isFinite(lat))return false;
+  for(const d of DISTRICTS){
+    for(const poly of d.polys){
+      if(!poly.length)continue;
+      if(ringHasLonLat(poly[0],lon,lat)){
+        let hole=false;
+        for(let i=1;i<poly.length;i++){if(ringHasLonLat(poly[i],lon,lat)){hole=true;break;}}
+        if(!hole)return true;
+      }
+    }
+  }
+  return false;
+}
 function showSuggest(list,online){
   if(!list.length){suggest.classList.add('hidden');return;}
   suggest.innerHTML='';
@@ -1697,7 +1798,7 @@ q.addEventListener('input',()=>{
   suppressSuggest=false;
   clearTimeout(searchTimer);
   const v=q.value;
-  if(!v.trim()){suggest.classList.add('hidden');return;}
+  if(!v.trim()||isOutsideCityName(v)){suggest.classList.add('hidden');return;}
   const loc=localMatches(v).map(p=>({kind:'local',id:p.id,name:p.name,area:p.area,photo:p.photo}));
   showSuggest(loc,false);
   searchTimer=setTimeout(()=>onlineSuggest(v),420);
@@ -1706,9 +1807,11 @@ q.addEventListener('keydown',e=>{
   if(e.key==='Enter'){e.preventDefault();suggest.classList.add('hidden');runSearch(q.value);q.blur();}
 });
 async function onlineSuggest(v){
-  if(q.value!==v||suppressSuggest)return;
+  if(q.value!==v||suppressSuggest||isOutsideCityName(v))return;
   try{
-    const res=await geocode(v);
+    const all=await geocode(v);
+    if(!all.length||!inShenzhen(all[0].lon,all[0].lat))return;
+    const res=all.filter(r=>inShenzhen(r.lon,r.lat));
     if(q.value!==v||!res.length||suppressSuggest)return;
     const loc=localMatches(v).map(p=>({kind:'local',id:p.id,name:p.name,area:p.area,photo:p.photo}));
     const names=loc.map(x=>x.name);
@@ -1731,18 +1834,24 @@ async function geocode(str){
 }
 async function runSearch(str){
   const s=(str||'').trim();
-  if(!s)return;
+  if(!s){toast(t('needPlace'));return;}
   suppressSuggest=true;
   clearTimeout(searchTimer);
   suggest.classList.add('hidden');
+  if(isOutsideCityName(s)){toast(t('notShenzhen'));return;}
   const loc=localMatches(s);
   if(loc.length){const p=loc[0];locate(p.lon,p.lat,p.name,p.type);return;}
   toast(t('searching'));
+  let res;
   try{
-    const res=await geocode(s);
-    if(!res.length){toast(t('notFound'));return;}
-    locate(res[0].lon,res[0].lat,res[0].name,res[0].display);
-  }catch(e){toast(t('notFound'));}
+    res=await geocode(s);
+  }catch(e){
+    toast(t('searchFailed'));return;
+  }
+  if(!res.length){toast(t('notFoundShenzhen'));return;}
+  if(!inShenzhen(res[0].lon,res[0].lat)){toast(t('notShenzhen'));return;}
+  const inside=res.filter(r=>inShenzhen(r.lon,r.lat));
+  locate(inside[0].lon,inside[0].lat,inside[0].name,inside[0].display);
 }
 
 /* temp located pin */

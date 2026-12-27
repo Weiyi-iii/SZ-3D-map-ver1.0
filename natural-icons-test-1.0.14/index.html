@@ -518,6 +518,22 @@ html[data-theme="dark"] .day.sel{background:rgba(153,102,204,.30);color:#c9a6f0}
 .clrow img{width:52px;height:40px;border-radius:8px;object-fit:cover;flex:none}
 .clrow b{display:block;font-size:calc(13px * var(--fs,1));color:var(--txt)}
 .clrow small{display:block;font-size:calc(11px * var(--fs,1));color:var(--txt);opacity:.7;margin-top:1px}
+
+/* ---------- map type visibility ---------- */
+#mode2d .toprow{display:flex;align-items:flex-start;gap:8px}
+#typebtn{position:relative;width:42px;height:38px;padding:0;border:0;border-radius:11px;background:var(--ncard);box-shadow:var(--nshadow-sm);display:grid;place-items:center;flex:none}
+#typebtn svg{width:21px;height:21px;fill:none;stroke:var(--p);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+#typebtn .eyeslash{display:none}
+#typebtn.partial .eyeslash{display:block}
+#typebtn:active{box-shadow:inset 3px 3px 8px rgba(163,178,192,.5),inset -3px -3px 8px rgba(255,255,255,.9)}
+#typebtn.partial::after{content:"";position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:50%;background:var(--p);border:1.5px solid var(--ncard)}
+html[data-theme="dark"] #typebtn{background:var(--ncard2)}
+.type-sheet-body{padding:2px 16px 18px}
+.type-sheet-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px}
+.type-sheet-top .hint{margin:0;flex:1}
+.type-sheet-body .opts{gap:8px}
+.type-sheet-body .opt{flex:1 1 calc(50% - 4px);min-width:0;display:inline-flex;align-items:center;justify-content:space-between;gap:8px}
+.type-sheet-body .opt small{font-size:.86em;opacity:.68}
 </style>
 </head>
 <body>
@@ -551,9 +567,14 @@ html[data-theme="dark"] .day.sel{background:rgba(153,102,204,.30);color:#c9a6f0}
     </div>
 
     <div id="mode2d">
-      <div id="viewtoggle" role="group" aria-label="2d3d">
-        <button type="button" data-mode="2d" aria-pressed="false">2D</button>
-        <button type="button" data-mode="3d" aria-pressed="true">3D</button>
+      <div class="toprow">
+        <button id="typebtn" type="button" aria-label="显示类型" title="显示类型" data-i18n-title="typeFilterBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 12s3.5-6.2 9.4-6.2S21.4 12 21.4 12s-3.5 6.2-9.4 6.2S2.6 12 2.6 12z"></path><circle cx="12" cy="12" r="2.8"></circle><path class="eyeslash" d="M4 4l16 16"></path></svg>
+        </button>
+        <div id="viewtoggle" role="group" aria-label="2d3d">
+          <button type="button" data-mode="2d" aria-pressed="false">2D</button>
+          <button type="button" data-mode="3d" aria-pressed="true">3D</button>
+        </div>
       </div>
       <div id="zoomstack">
         <button class="z" id="zin" aria-label="zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></button>
@@ -715,6 +736,21 @@ html[data-theme="dark"] .day.sel{background:rgba(153,102,204,.30);color:#c9a6f0}
   <div id="recbody"></div>
 </section>
 
+<section class="sheet" id="typesheet">
+  <div class="grab"></div>
+  <div class="sheethead">
+    <h2 data-i18n="typeFilterTitle">地图显示类型</h2>
+    <button class="xbtn" data-close="typesheet" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+  </div>
+  <div class="type-sheet-body">
+    <div class="type-sheet-top">
+      <span class="hint" id="typehint"></span>
+      <button class="mini" id="typeall" type="button" data-i18n="typeFilterAll">全部显示</button>
+    </div>
+    <div class="opts" id="typelist"></div>
+  </div>
+</section>
+
 <section id="calmodal">
   <div class="cal-top">
     <button class="ghost" id="calback" aria-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"></path></svg></button>
@@ -850,7 +886,7 @@ const T={
   imported:'已导入日历',saved:'已保存',favAdded:'已收藏',favRemoved:'已取消收藏',located:'已定位',
   searching:'搜索中…',notFound:'没有找到这个地方',notShenzhen:'只支持搜索深圳的地点，请换个深圳地名试试',notShenzhenPick:'只支持深圳的地点，请换个深圳地名试试',notFoundShenzhen:'没有在深圳找到这个地点，请换个深圳地名试试',searchFailed:'搜索服务暂时不可用，请检查网络后再试',needPlace:'请输入深圳的地点名称',permFail:'无法获取位置，已使用市民中心作为起点',
   mediaLabel:'日志媒体',langName:'中文',calHint:'点击日期添加计划或日志',days:['日','一','二','三','四','五','六'],
-  months:['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'],aiLabel:'AI 解析',saveAiKey:'保存 AI Key'},
+  months:['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'],aiLabel:'AI 解析',saveAiKey:'保存 AI Key',typeFilterBtn:'显示类型',typeFilterTitle:'地图显示类型',typeFilterAll:'全部显示'},
  en:{home:'Home',me:'Me',fitView:'Full map view',profile:'Profile',settings:'Settings',favorites:'Favorites',history:'Recent',calendar:'Calendar',chinaMap:'China',chinaMapTitle:'China overview',vpRotL:'Rotate left',vpRotR:'Rotate right',vpTiltUp:'Tilt up',vpTiltDown:'Tilt down',vpTopLabel:'Top',vpTopTitle:'Top-down view',language:'Language',fontSize:'Font size',fsSmall:'Small',fsStd:'Standard',fsMid:'Medium',fsLarge:'Large',themeLabel:'Theme',themeLight:'Light',themeDark:'Dark',themeSystem:'System',confirm:'OK',modifyAvatar:'Change photo',defaultAvatar:'Use default',viewAvatar:'View photo',chooseTime:'Choose time',chooseDate:'Choose date',planFuture:'Plans must be in the future',logPast:'Journals must be in the past',locationOff:'Location off; your position is not shown',
   avatar:'Avatar',nickname:'Nickname',save:'Save',cancel:'Cancel',go:'Go',no:'Not now',navigate:'Navigate',
   recommendTitle:'Where shall we go?',navTitle:'Choose navigation',navHint:'Route opens in a map app',
@@ -864,7 +900,7 @@ const T={
   imported:'Calendar imported',saved:'Saved',favAdded:'Added to favorites',favRemoved:'Removed',located:'Located',
   searching:'Searching…',notFound:'No such place found',notShenzhen:'Only Shenzhen places are supported. Try a Shenzhen place name.',notShenzhenPick:'Only Shenzhen places are supported. Try a Shenzhen place name.',notFoundShenzhen:'No such place in Shenzhen. Try a Shenzhen place name.',searchFailed:'Search is temporarily unavailable. Check your connection and try again.',needPlace:'Enter a Shenzhen place name.',permFail:'Location unavailable, using Civic Center',
   mediaLabel:'Journal media',langName:'English',calHint:'Tap a date to add a plan or journal',days:['S','M','T','W','T','F','S'],
-  months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],aiLabel:'AI parser',saveAiKey:'Save AI key'}
+  months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],aiLabel:'AI parser',saveAiKey:'Save AI key',typeFilterBtn:'Visible types',typeFilterTitle:'Visible on map',typeFilterAll:'Show all'}
 };
 let lang=localStorage.getItem('szq.lang')||'zh';
 if(lang!=='zh'&&lang!=='en')lang='zh';
@@ -1391,6 +1427,8 @@ function raf(){
 /* ---------------- pins ---------------- */
 const pinlayer=$('#pinlayer');
 const pinEls={};
+/* categories hidden by the eye filter; empty by default so every type is shown on first open */
+let hiddenTypeCats=new Set();
 const RANK=['wutong','xianhu','szbay','dameisha','xichong','lianhua','talent','honghu','maluan','yangmeikeng',
   'fenghuang','tanglang','yangtai','judiaosha','xiangmi','futian-mangrove','luzui','baguang','xiwan','meilin',
   'enshang','oct-wetland','luotian','yuanboyuan','qiniang'];
@@ -1447,7 +1485,7 @@ function layoutPins(){
     return;
   }
   const ps=use3d?1:pinScaleNow();
-  const items=PLACES.map(p=>{
+  const items=PLACES.filter(p=>!p.cat||!hiddenTypeCats.has(p.cat)).map(p=>{
     if(use3d){
       const s=window.cityMap3D.project(p.lon,p.lat)||{x:-999,y:-999};
       return {p:p,x:s.x,y:s.y,yb:s.y};
@@ -1472,7 +1510,7 @@ function layoutPins(){
     else clusters.push({items:[it],cx:it.x,cy:it.y,n:1,forced:isSel});
   });
   clusterOf={};
-  items.forEach(it=>{const el=pinEls[it.p.id];if(el)el.style.display='none';});
+  PLACES.forEach(p=>{const el=pinEls[p.id];if(el)el.style.display='none';});
   clusters.forEach(c=>{
     const rep=c.items[0];
     const el=pinEls[rep.p.id];
@@ -1489,6 +1527,49 @@ function layoutPins(){
   });
   updateMeMarker();
 }
+
+/* -------- map type visibility (eye button) -------- */
+function updateTypeFilterUi(){
+  const btn=$('#typebtn');
+  if(btn)btn.classList.toggle('partial',hiddenTypeCats.size>0);
+  const hint=$('#typehint');
+  if(hint){
+    const n=Math.max(0,CATS.length-hiddenTypeCats.size);
+    hint.textContent=n===CATS.length
+      ?(lang==='en'?'Showing all '+CATS.length+' types':'已显示全部 '+CATS.length+' 类')
+      :(lang==='en'?'Showing '+n+' of '+CATS.length+' types':'已显示 '+n+' / '+CATS.length+' 类');
+  }
+}
+function applyTypeFilter(){
+  if(selected&&selected.cat&&hiddenTypeCats.has(selected.cat))selected=null;
+  updateTypeFilterUi();
+  layoutPins();
+  if(mode==='3d'&&window.cityMap3D)window.cityMap3D.render();
+}
+function renderTypeFilter(){
+  const box=$('#typelist');if(!box)return;
+  box.innerHTML='';
+  CATS.forEach(c=>{
+    const count=PLACES.filter(p=>p.cat===c.k).length;
+    const b=document.createElement('button');
+    b.type='button';b.className='opt';b.dataset.type=c.k;
+    b.setAttribute('aria-pressed',String(!hiddenTypeCats.has(c.k)));
+    const lab=document.createElement('span');
+    lab.textContent=lang==='en'?c.en:c.zh;
+    const cnt=document.createElement('small');
+    cnt.textContent=String(count);
+    b.appendChild(lab);b.appendChild(cnt);
+    b.onclick=()=>{
+      if(hiddenTypeCats.has(c.k))hiddenTypeCats.delete(c.k);else hiddenTypeCats.add(c.k);
+      b.setAttribute('aria-pressed',String(!hiddenTypeCats.has(c.k)));
+      applyTypeFilter();
+    };
+    box.appendChild(b);
+  });
+  updateTypeFilterUi();
+}
+$('#typebtn').onclick=()=>{renderTypeFilter();openSheet('#typesheet');};
+$('#typeall').onclick=()=>{hiddenTypeCats.clear();renderTypeFilter();applyTypeFilter();};
 
 /* -------- my position marker -------- */
 let myLoc=null;
@@ -2776,6 +2857,7 @@ function setLang(l){
   $('#langval').textContent=l==='en'?'English':'中文';
   if(detail.classList.contains('on')&&selected)openDetail(selected);
   if($('#recm').classList.contains('on'))renderRec();
+  if($('#typesheet')&&$('#typesheet').classList.contains('on'))renderTypeFilter();
   if(mode==='3d'&&window.cityMap3D){window.cityMap3D.render();}else{needs=true;layoutPins();}
 }
 function applyI18n(){
@@ -3163,7 +3245,7 @@ async function getMedia(id){
 /* ---------------- boot ---------------- */
 function boot(){
   if(!PLACES.length){fatal('地点数据未加载');return;}
-  buildPins();resize();
+  buildPins();resize();updateTypeFilterUi();
   applyI18n();
   const fit=fitScale();
   scale=Math.max(fit*1.9, Math.min(vh/(WH*TILT)*0.74, fit*3.6));
